@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of `nil`, and raised `ArgumentError` for number types.
 - `${DEFAULT}` in the description of an `Array` field with a default showed
   `(required)`.
+- The error for a config file without a loaded handler named `env/yaml` and
+  `env/json` instead of `xii/yaml` and `xii/json`.
 
 ## [0.1.2] - 2026-10-11
 

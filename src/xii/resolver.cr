@@ -18,7 +18,7 @@ module Xii
     def self.for_file(path : String, env : String) : self
       raise ArgumentError.new(
         "No config file format handler loaded for #{path}. " \
-        "Add `require \"env/yaml\"` for .yml/.yaml or `require \"env/json\"` for .json."
+        "Add `require \"xii/yaml\"` for .yml/.yaml or `require \"xii/json\"` for .json."
       )
     end
 

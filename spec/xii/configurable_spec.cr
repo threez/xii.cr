@@ -595,6 +595,12 @@ describe Xii::Configurable do
         FileConfig.load(path: JSON_CONFIG_PATH, env: "development").port.should eq(8080)
       end
     end
+
+    it "names the require for an unknown file format" do
+      expect_raises(ArgumentError, %(require "xii/yaml")) do
+        FileConfig.load(path: "config.toml")
+      end
+    end
   end
 
   describe "nil as declared default" do
