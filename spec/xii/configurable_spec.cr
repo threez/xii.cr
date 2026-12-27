@@ -116,6 +116,19 @@ class FileConfig
   getter ports : Array(Int32) = [] of Int32
 end
 
+class NilDefaultConfig
+  include Xii::Configurable
+
+  @[Xii::Field(env: "NIL_TEST_NAME", description: "default: ${DEFAULT}")]
+  getter name : String? = nil
+
+  @[Xii::Field(env: "NIL_TEST_PORT")]
+  getter port : Int32? = nil
+
+  @[Xii::Field(env: "NIL_TEST_TAGS", description: "default: ${DEFAULT}")]
+  getter tags : Array(String) = [] of String
+end
+
 private def with_env(vars : Hash(String, String), &)
   vars.each { |k, v| ENV[k] = v }
   yield
@@ -581,6 +594,21 @@ describe Xii::Configurable do
         File.write(JSON_CONFIG_PATH, content)
         FileConfig.load(path: JSON_CONFIG_PATH, env: "development").port.should eq(8080)
       end
+    end
+  end
+
+  describe "nil as declared default" do
+    it "returns nil" do
+      config = NilDefaultConfig.load
+      config.name.should be_nil
+      config.port.should be_nil
+    end
+
+    it "is shown as (nil)" do
+      options = NilDefaultConfig.options
+      options[0].default.should be_nil
+      options[0].description.should eq("default: (nil)")
+      options[2].description.should eq("default: (nil)")
     end
   end
 end

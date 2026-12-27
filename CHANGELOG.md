@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   counts as missing, so the default (or `nil`) is used.
 - An empty config file or an empty environment section raised an exception
   instead of using the defaults.
+- A field with `nil` as declared default (`getter name : String? = nil`) was `""`
+  instead of `nil`, and raised `ArgumentError` for number types.
+- `${DEFAULT}` in the description of an `Array` field with a default showed
+  `(required)`.
 
 ## [0.1.2] - 2026-10-11
 
