@@ -104,6 +104,7 @@ module Xii
                   default: _opt_default_{{ ivar.id }},
                   required: {{ !has_default && !is_nilable }},
                   description: "",
+                  separator: {{ separator }},
                 )
                 _raw_{{ ivar.id }} = _resolver.resolve!(_opt_{{ ivar.id }})
 
@@ -234,6 +235,7 @@ module Xii
                   default: _default,
                   required: {{ is_required }},
                   description: _desc,
+                  separator: {{ ann[:separator] || "," }},
                 )
               {% end %}
             {% end %}
