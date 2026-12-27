@@ -92,7 +92,7 @@ module Xii
                 %}
 
                 {% if has_default && !type_str.starts_with?("Array(") %}
-                  _opt_default_{{ ivar.id }} = ({{ ivar.default_value }}).to_s
+                  _opt_default_{{ ivar.id }} = ({{ ivar.default_value }}).try(&.to_s)
                 {% else %}
                   _opt_default_{{ ivar.id }} = nil
                 {% end %}
@@ -104,6 +104,7 @@ module Xii
                   default: _opt_default_{{ ivar.id }},
                   required: {{ !has_default && !is_nilable }},
                   description: "",
+                  separator: {{ separator }},
                 )
                 _raw_{{ ivar.id }} = _resolver.resolve!(_opt_{{ ivar.id }})
 
@@ -211,12 +212,12 @@ module Xii
                 %}
 
                 {% if has_default && !type_name.starts_with?("Array(") %}
-                  _default = ({{ ivar.default_value }}).to_s
+                  _default = ({{ ivar.default_value }}).try(&.to_s)
                 {% else %}
                   _default = nil
                 {% end %}
 
-                _default_display = _default || {{ is_nilable ? "(nil)" : "(required)" }}
+                _default_display = _default || {{ is_required ? "(required)" : "(nil)" }}
 
                 {% if description != "" %}
                   _desc = {{ description }}
@@ -234,6 +235,7 @@ module Xii
                   default: _default,
                   required: {{ is_required }},
                   description: _desc,
+                  separator: {{ ann[:separator] || "," }},
                 )
               {% end %}
             {% end %}

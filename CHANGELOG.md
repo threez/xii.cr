@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-27
+
+### Fixed
+
+- `Array` fields could not be read from YAML or JSON arrays: `tags: [a, b]`
+  became `["[\"a\"", "\"b\"]"]` and integer arrays raised `ArgumentError`.
+- A `null` value in a YAML or JSON file was read as an empty string. It now
+  counts as missing, so the default (or `nil`) is used.
+- An empty config file or an empty environment section raised an exception
+  instead of using the defaults.
+- A field with `nil` as declared default (`getter name : String? = nil`) was `""`
+  instead of `nil`, and raised `ArgumentError` for number types.
+- `${DEFAULT}` in the description of an `Array` field with a default showed
+  `(required)`.
+- The error for a config file without a loaded handler named `env/yaml` and
+  `env/json` instead of `xii/yaml` and `xii/json`.
+
 ## [0.1.2] - 2026-10-11
 
 ### Changed

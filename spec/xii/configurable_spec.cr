@@ -97,6 +97,38 @@ class JsonConfig
   getter name : String = "default"
 end
 
+class FileConfig
+  include Xii::Configurable
+
+  @[Xii::Field(env: "FILE_TEST_NAME")]
+  getter name : String = "default"
+
+  @[Xii::Field(env: "FILE_TEST_PORT")]
+  getter port : Int32 = 8080
+
+  @[Xii::Field(env: "FILE_TEST_SECRET")]
+  getter secret : String?
+
+  @[Xii::Field(env: "FILE_TEST_TAGS")]
+  getter tags : Array(String) = ["none"]
+
+  @[Xii::Field(env: "FILE_TEST_PORTS", separator: "|")]
+  getter ports : Array(Int32) = [] of Int32
+end
+
+class NilDefaultConfig
+  include Xii::Configurable
+
+  @[Xii::Field(env: "NIL_TEST_NAME", description: "default: ${DEFAULT}")]
+  getter name : String? = nil
+
+  @[Xii::Field(env: "NIL_TEST_PORT")]
+  getter port : Int32? = nil
+
+  @[Xii::Field(env: "NIL_TEST_TAGS", description: "default: ${DEFAULT}")]
+  getter tags : Array(String) = [] of String
+end
+
 private def with_env(vars : Hash(String, String), &)
   vars.each { |k, v| ENV[k] = v }
   yield
@@ -522,6 +554,67 @@ describe Xii::Configurable do
       clear_env("APP_ENV") do
         BasicConfig.load.development?.should be_true
       end
+    end
+  end
+
+  describe "file contents" do
+    after_each do
+      File.delete?(YAML_CONFIG_PATH)
+      File.delete?(JSON_CONFIG_PATH)
+    end
+
+    it "reads arrays" do
+      File.write(YAML_CONFIG_PATH, "development:\n  tags: [web, api]\n  ports:\n    - 80\n    - 443\n")
+      File.write(JSON_CONFIG_PATH, %({"development": {"tags": ["web", "api"], "ports": [80, 443]}}))
+      {YAML_CONFIG_PATH, JSON_CONFIG_PATH}.each do |path|
+        config = FileConfig.load(path: path, env: "development")
+        config.tags.should eq(["web", "api"])
+        config.ports.should eq([80, 443])
+      end
+    end
+
+    it "treats null like a missing value" do
+      File.write(YAML_CONFIG_PATH, "development:\n  name:\n  port: ~\n  secret: null\n  tags:\n")
+      File.write(JSON_CONFIG_PATH, %({"development": {"name": null, "port": null, "secret": null, "tags": null}}))
+      {YAML_CONFIG_PATH, JSON_CONFIG_PATH}.each do |path|
+        config = FileConfig.load(path: path, env: "development")
+        config.name.should eq("default")
+        config.port.should eq(8080)
+        config.secret.should be_nil
+        config.tags.should eq(["none"])
+      end
+    end
+
+    it "uses the defaults if the file or the section is empty" do
+      ["", "# only a comment\n", "development:\n"].each do |content|
+        File.write(YAML_CONFIG_PATH, content)
+        FileConfig.load(path: YAML_CONFIG_PATH, env: "development").port.should eq(8080)
+      end
+      ["null", %({"development": null})].each do |content|
+        File.write(JSON_CONFIG_PATH, content)
+        FileConfig.load(path: JSON_CONFIG_PATH, env: "development").port.should eq(8080)
+      end
+    end
+
+    it "names the require for an unknown file format" do
+      expect_raises(ArgumentError, %(require "xii/yaml")) do
+        FileConfig.load(path: "config.toml")
+      end
+    end
+  end
+
+  describe "nil as declared default" do
+    it "returns nil" do
+      config = NilDefaultConfig.load
+      config.name.should be_nil
+      config.port.should be_nil
+    end
+
+    it "is shown as (nil)" do
+      options = NilDefaultConfig.options
+      options[0].default.should be_nil
+      options[0].description.should eq("default: (nil)")
+      options[2].description.should eq("default: (nil)")
     end
   end
 end

@@ -24,5 +24,7 @@ module Xii
     required : Bool,
     # Human-readable description from the `@[Xii::Field(description: ...)]`
     # annotation, or an empty string when none was provided.
-    description : String
+    description : String,
+    # Delimiter between the entries of an `Array` field.
+    separator : String = ","
 end
